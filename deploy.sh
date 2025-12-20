@@ -67,7 +67,7 @@ destination d_openobserve {
         time-reopen(10)
         retries(3)
         timeout(10)
-        body('[{"timestamp": "\$ISODATE", "host": "\$HOST", "program": "\$PROGRAM", "pid": "\$PID", "severity": "\$SEVERITY", "facility": "\$FACILITY", "message": "\$MESSAGE", "source_ip": "\$SOURCEIP"}]')
+        body('[{"timestamp": "\$ISODATE", "host": "\$HOST", "hostname": "\$HOSTNAME", "program": "\$PROGRAM", "pid": "\$PID", "severity": "\$SEVERITY", "facility": "\$FACILITY", "message": "\$MESSAGE", "source_ip": "\$SOURCEIP"}]')
     );
 };
 
