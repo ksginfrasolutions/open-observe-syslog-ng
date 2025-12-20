@@ -2,8 +2,7 @@
 
 services:
   openobserve:
-    image: public.ecr.aws/zinclabs/openobserve:latest
-    container_name: openobserve
+    image: public.ecr.aws/zinclabs/openobserve:v0.30.2
     restart: always
     environment:
       - ZO_ROOT_USER_EMAIL=${OO_USER}
