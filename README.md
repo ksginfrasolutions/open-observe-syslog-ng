@@ -28,7 +28,7 @@ chmod +x deploy.sh log_generator.sh
 
 ## Deploy
 
-The deploy script creates a `.env` with sensible defaults (if missing), generates `syslog-ng.conf`, and starts the stack.
+The deploy script creates a `.env` with sensible defaults (if missing), generates `syslog-ng.conf` (with near-zero buffering), and starts the stack.
 
 ```bash
 ./deploy.sh
@@ -87,7 +87,7 @@ docker compose logs -f openobserve
 - Syslog inputs: `udp/5514` and `tcp/6601` inside the container, mapped to host `514/udp` and `601/tcp`.
 - Destination: HTTP POST to `http://${OO_HOST}:${OO_PORT}/api/${OO_ORG}/${OO_STREAM}/_json` with Basic Auth (`OO_USER`/`OO_PASSWORD`).
 - JSON body is produced via `format-json` and includes `timestamp`, macro fields, and `source_ip` derived from `syslog-ng`'s `SOURCE_IP` macro.
-- Immediate flush: `batch_lines(1)`, `batch_bytes(0)`, `timeout(1)`, `workers(1)` to reduce buffering.
+- Minimal buffering / near real-time: `workers(4)`, `batch_lines(1)`, `batch_bytes(0)`, `batch_timeout(1)`, `flush_lines(1)`, `log-fifo-size(100)`, `retries(1)`, `time-reopen(1)`, `timeout(1)`.
 
 ## Environment Variables
 

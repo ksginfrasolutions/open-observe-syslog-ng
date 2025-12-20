@@ -1,23 +1,31 @@
 #!/bin/bash
 set -e
 
-echo "=== Environment Setup (non-interactive) ==="
-# Create .env with defaults if missing; otherwise reuse existing
-if [ ! -f ".env" ]; then
-  cat > .env <<ENV
+echo "=== Environment Setup ==="
+# Always ask for critical values
+read -p "Enter OO_PORT (default: 5080): " OO_PORT
+OO_PORT=${OO_PORT:-5080}
+
+read -p "Enter OO_USER (default: root@example.com): " OO_USER
+OO_USER=${OO_USER:-root@example.com}
+
+read -sp "Enter OO_PASSWORD (default: Complexpass#123): " OO_PASSWORD
+OO_PASSWORD=${OO_PASSWORD:-Complexpass#123}
+echo ""
+
+# Create .env with provided and default values
+cat > .env <<ENV
 OO_HOST=openobserve
-OO_PORT=5080
-OO_USER=root@example.com
-OO_PASSWORD=Complexpass#123
+OO_PORT=${OO_PORT}
+OO_USER=${OO_USER}
+OO_PASSWORD=${OO_PASSWORD}
 OO_ORG=default
 OO_STREAM=syslog
 SYSLOG_UDP_PORT=514
 SYSLOG_TCP_PORT=601
 ENV
-  echo "Created .env with defaults."
-else
-  echo ".env exists; using existing values."
-fi
+
+echo "Created .env with provided values."
 
 echo ""
 echo "=== Generating syslog-ng.conf from .env ==="
@@ -50,18 +58,16 @@ destination d_openobserve {
         user("${OO_USER}")
         password("${OO_PASSWORD}")
         headers("Content-Type: application/json")
-        workers(1)
+        workers(4)
         batch_lines(1)
         batch_bytes(0)
+        batch_timeout(1)
+        flush_lines(1)
+        log-fifo-size(100)
+        time-reopen(1)
+        retries(1)
         timeout(1)
-        body('$(format-json 
-                --scope selected_macros 
-                --scope nv_pairs
-                --exclude R_DATE 
-                --key ISODATE
-                --pair timestamp=${ISODATE}
-          --pair source_ip=${SOURCE_IP}
-             )')
+        body('$(format-json --scope selected_macros --scope nv_pairs --exclude R_DATE --key ISODATE --pair timestamp=${ISODATE} --pair source_ip=${SOURCE_IP})')
     );
 };
 
