@@ -15,7 +15,7 @@ services:
       - ./zoo_data:/data
 
   syslog-ng:
-    image: balabit/syslog-ng:latest
+    image: public.ecr.aws/h3j4x4d5/balabit/syslog-ng:4.7.1
     container_name: syslog-ng
     restart: always
     depends_on:
