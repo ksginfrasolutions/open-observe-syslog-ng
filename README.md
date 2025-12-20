@@ -150,4 +150,22 @@ Security note: `.env` contains credentials and is ignored by git.
 
 ---
 
+
+
+This is a very common issue when running Docker inside Proxmox LXC, especially with recent updates to containerd and Proxmox. 🐳
+
+Here is the step-by-step fix, starting with the most likely solution.
+
+### 🛠️ Solution 1: Enable "Nesting" (Standard Fix)
+
+If you haven't already, you must tell Proxmox to allow this container to run other containers inside it.
+
+1.  🛑 **Stop the LXC container:** `pct stop <ID>` (or use the GUI).
+2.  🖥️ **Go to the Proxmox Web GUI.**
+3.  📦 **Select your LXC container.**
+4.  ⚙️ **Go to Options -> Features.**
+5.  ☑️ **Check the box for Nesting.**
+6.  🔑 *(Optional but recommended)* **Check keyctl** if available (helps with older Docker versions).
+7.  🚀 **Start the container** and try running Docker again.
+
 Project URL: https://github.com/ksginfrasolutions/open-observe-syslog-ng
