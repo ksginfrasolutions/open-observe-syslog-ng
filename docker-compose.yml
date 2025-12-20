@@ -1,0 +1,27 @@
+# compose version header removed (deprecated)
+
+services:
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:latest
+    container_name: openobserve
+    restart: always
+    environment:
+      - ZO_ROOT_USER_EMAIL=${OO_USER}
+      - ZO_ROOT_USER_PASSWORD=${OO_PASSWORD}
+      - ZO_DATA_DIR=/data
+    ports:
+      - "${OO_PORT}:5080"
+    volumes:
+      - ./zoo_data:/data
+
+  syslog-ng:
+    image: balabit/syslog-ng:latest
+    container_name: syslog-ng
+    restart: always
+    depends_on:
+      - openobserve
+    ports:
+      - "${SYSLOG_UDP_PORT}:5514/udp"
+      - "${SYSLOG_TCP_PORT}:6601/tcp"
+    volumes:
+      - ./syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf
