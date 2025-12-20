@@ -42,12 +42,13 @@ source s_network {
     network(
         transport("udp")
         port(5514)
+        keep-alive(yes)
     );
     network(
         transport("tcp")
         port(6601)
+        keep-alive(yes)
     );
-    internal();
 };
 
 # 2. Destination: OpenObserve (HTTP)
@@ -62,12 +63,11 @@ destination d_openobserve {
         batch_lines(1)
         batch_bytes(0)
         batch_timeout(1)
-        flush_lines(1)
-        log-fifo-size(100)
-        time-reopen(1)
-        retries(1)
-        timeout(1)
-        body('$(format-json --scope selected_macros --scope nv_pairs --exclude R_DATE --key ISODATE --pair timestamp=${ISODATE} --pair source_ip=${SOURCE_IP})')
+        log-fifo-size(1000)
+        time-reopen(10)
+        retries(3)
+        timeout(10)
+        body('[{"timestamp": "\$ISODATE", "host": "\$HOST", "program": "\$PROGRAM", "pid": "\$PID", "severity": "\$SEVERITY", "facility": "\$FACILITY", "message": "\$MESSAGE", "source_ip": "\$SOURCEIP"}]')
     );
 };
 

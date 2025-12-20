@@ -23,7 +23,7 @@ cd open-observe-syslog-ng
 If the scripts are not executable (common on remote machines or fresh clones), set the execute bit:
 
 ```bash
-chmod +x deploy.sh log_generator.sh
+chmod +x deploy.sh log_generator.sh cleanup.sh
 ```
 
 ## Deploy
@@ -66,7 +66,22 @@ The generator sends to `SYSLOG_HOST=${SYSLOG_HOST:-localhost}` and `SYSLOG_PORT=
 1. Open `http://localhost:5080` in a browser.
 2. Log in using the `.env` credentials.
 3. Select organization `default` and stream `syslog`.
-4. You should see your Syslog events. Each event includes `timestamp`, `ISODATE`, and `source_ip` (the sender IP captured by `syslog-ng`).
+4. You should see your Syslog events. Each event includes `timestamp`, `host`, `program`, `message`, and `source_ip` (the sender IP captured by `syslog-ng`).
+
+## Cleanup
+
+To completely reset the environment and remove all data:
+
+```bash
+./cleanup.sh
+```
+
+This will:
+- Stop and remove Docker containers
+- Delete the `zoo_data` directory (OpenObserve data)
+- Remove the generated `syslog-ng.conf`
+
+After cleanup, you can run `./deploy.sh` again to start fresh.
 
 ## Common Tasks
 
@@ -86,8 +101,8 @@ docker compose logs -f openobserve
 
 - Syslog inputs: `udp/5514` and `tcp/6601` inside the container, mapped to host `514/udp` and `601/tcp`.
 - Destination: HTTP POST to `http://${OO_HOST}:${OO_PORT}/api/${OO_ORG}/${OO_STREAM}/_json` with Basic Auth (`OO_USER`/`OO_PASSWORD`).
-- JSON body is produced via `format-json` and includes `timestamp`, macro fields, and `source_ip` derived from `syslog-ng`'s `SOURCE_IP` macro.
-- Minimal buffering / near real-time: `workers(4)`, `batch_lines(1)`, `batch_bytes(0)`, `batch_timeout(1)`, `flush_lines(1)`, `log-fifo-size(100)`, `retries(1)`, `time-reopen(1)`, `timeout(1)`.
+- JSON body format: Array with syslog fields `[{"timestamp": "$ISODATE", "host": "$HOST", "program": "$PROGRAM", "pid": "$PID", "severity": "$SEVERITY", "facility": "$FACILITY", "message": "$MESSAGE", "source_ip": "$SOURCEIP"}]`.
+- Batching for efficiency: `workers(4)`, `batch_lines(100)`, `batch_bytes(1024000)`, `batch_timeout(5)`, `log-fifo-size(1000)`, `retries(3)`, `time-reopen(10)`, `timeout(10)`.
 
 ## Environment Variables
 
@@ -108,11 +123,17 @@ Security note: `.env` contains credentials and is ignored by git.
 	- Validate ingestion via curl:
 		```bash
 		curl -u "$OO_USER:$OO_PASSWORD" -H "Content-Type: application/json" \
-			-d '{"msg":"health-check"}' \
+			-d '[{"msg":"health-check"}]' \
 			"http://localhost:${OO_PORT}/api/${OO_ORG}/${OO_STREAM}/_json"
 		```
+- HTTP 400 errors:
+	- OpenObserve's `_json` endpoint requires a JSON array format `[{...}]`, not a single object.
+	- Verify the body format in `syslog-ng.conf` is correct.
+- Authentication errors (HTTP 401):
+	- If you change credentials after initial setup, run `./cleanup.sh` and redeploy.
+	- OpenObserve stores credentials in the `zoo_data` directory.
 - Messages queued but not written:
-	- Ensure `timeout(1)` and `batch_lines(1)` exist in `syslog-ng.conf`.
+	- Check syslog-ng logs for errors: `docker compose logs syslog-ng`.
 	- Restart: `docker compose restart syslog-ng`.
 - macOS `logger -n` not supported:
 	- Use the provided `log_generator.sh` (uses `nc -u`).
@@ -121,10 +142,11 @@ Security note: `.env` contains credentials and is ignored by git.
 
 - `docker-compose.yml` – Services and networking.
 - `deploy.sh` – Creates `.env`, generates `syslog-ng.conf`, and starts the stack.
+- `cleanup.sh` – Stops containers and removes all data for a fresh start.
 - `log_generator.sh` – Sends test Syslog messages to UDP `514`.
 - `syslog-ng.conf` – Generated config (ignored by git).
 - `.env` – Environment and credentials (ignored by git).
-- `coverage/` – Placeholder for coverage artifacts.
+- `zoo_data/` – OpenObserve data directory (ignored by git).
 
 ---
 
