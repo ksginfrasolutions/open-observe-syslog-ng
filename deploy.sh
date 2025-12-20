@@ -42,11 +42,13 @@ source s_network {
     network(
         transport("udp")
         port(5514)
+        keep-hostname(yes)
         keep-alive(yes)
     );
     network(
         transport("tcp")
         port(6601)
+        keep-hostname(yes)
         keep-alive(yes)
     );
 };
@@ -67,7 +69,7 @@ destination d_openobserve {
         time-reopen(10)
         retries(3)
         timeout(10)
-        body('[{"timestamp": "\$ISODATE", "host": "\$HOST", "hostname": "\$HOSTNAME", "program": "\$PROGRAM", "pid": "\$PID", "severity": "\$SEVERITY", "facility": "\$FACILITY", "message": "\$MESSAGE", "source_ip": "\$SOURCEIP"}]')
+        body('[{"timestamp": "\$ISODATE", "hostname": "\$HOST", "program": "\$PROGRAM", "pid": "\$PID", "severity": "\$SEVERITY", "facility": "\$FACILITY", "message": "\$MESSAGE", "source_ip": "\$SOURCEIP"}]')
     );
 };
 
