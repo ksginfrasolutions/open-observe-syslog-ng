@@ -69,7 +69,7 @@ destination d_openobserve {
         time-reopen(10)
         retries(3)
         timeout(10)
-        body("\$(format-json --scope rfc5424 --key timestamp --key message --key hostname --key program --key pid --key severity --key facility --key source_ip)")
+        body("\$(format-json --scope rfc5424 --key timestamp --key message hostname=${HOST} source_ip=${SOURCE_IP} --key program --key pid --key severity --key facility)")
     );
 };
 
