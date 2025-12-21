@@ -53,7 +53,7 @@ source s_network {
     );
 };
 
-# 2. Destination: OpenObserve (HTTP)
+# 2. Destination: OpenObserve
 destination d_openobserve {
     http(
         url("http://${OO_HOST}:${OO_PORT}/api/${OO_ORG}/${OO_STREAM}/_json")
@@ -62,14 +62,14 @@ destination d_openobserve {
         password("${OO_PASSWORD}")
         headers("Content-Type: application/json")
         workers(4)
-        batch_lines(1)
-        batch_bytes(0)
-        batch_timeout(1)
+        batch-lines(1)
+        batch-bytes(0)
+        batch-timeout(1)
         log-fifo-size(1000)
         time-reopen(10)
         retries(3)
         timeout(10)
-        body('[{"timestamp": "\$ISODATE", "hostname": "\$HOST", "program": "\$PROGRAM", "pid": "\$PID", "severity": "\$SEVERITY", "facility": "\$FACILITY", "message": "\$MESSAGE", "source_ip": "\$SOURCEIP"}]')
+        body("\$(format-json --scope rfc5424 --key timestamp --key message --key hostname --key program --key pid --key severity --key facility --key source_ip)")
     );
 };
 
