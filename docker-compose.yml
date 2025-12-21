@@ -11,7 +11,12 @@ services:
     ports:
       - "${OO_PORT}:5080"
     volumes:
-      - ./zoo_data:/data
+      - zoo_data:/data
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
 
   syslog-ng:
     image: public.ecr.aws/h3j4x4d5/balabit/syslog-ng:4.7.1
@@ -24,3 +29,12 @@ services:
       - "${SYSLOG_TCP_PORT}:6601/tcp"
     volumes:
       - ./syslog-ng.conf:/etc/syslog-ng/syslog-ng.conf
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+
+volumes:
+  zoo_data:
+    driver: local
